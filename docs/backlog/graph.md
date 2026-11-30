@@ -62,7 +62,7 @@ flowchart LR
     TASK24["TASK-24 Add the security-headers feature"]:::done
   end
   subgraph m6["M6 Delivery"]
-    TASK25["TASK-25 Add the Dockerfile"]:::ready
+    TASK25["TASK-25 Add the Dockerfile"]:::progress
     TASK26["TASK-26 Complete CI"]
     TASK27["TASK-27 Add dependency update automation"]
   end

@@ -82,13 +82,29 @@ export function validationProblem(
 }
 
 /**
- * Thrown by a guard when a route needs a signed-in user and there is none.
- * The global error handler turns it into a 401 problem response.
+ * An error that already knows which problem response it should become. The
+ * global error handler returns `problem` as it stands. Use it only where a
+ * hook cannot return a response itself; routes return `status(...)` instead.
  */
-export class UnauthenticatedError extends Error {
+export class HttpProblemError extends Error {
+  override readonly name: string = "HttpProblemError";
+  readonly problem: ProblemInput;
+
+  constructor(problem: ProblemInput) {
+    super(problem.title);
+    this.problem = problem;
+  }
+}
+
+/** Thrown by a guard when a route needs a signed-in user and there is none. */
+export class UnauthenticatedError extends HttpProblemError {
   override readonly name = "UnauthenticatedError";
 
   constructor() {
-    super("Authentication required");
+    super({
+      status: 401,
+      code: "unauthenticated",
+      title: "Authentication required",
+    });
   }
 }

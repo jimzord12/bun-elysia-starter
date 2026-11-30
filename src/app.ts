@@ -9,12 +9,15 @@ import {
 import type { Env } from "@/config/env";
 import type { Database } from "@/db";
 import { authFeature } from "@/features/auth";
+import { OPENAPI_PATH, openapiFeature } from "@/features/openapi";
+import { rateLimitFeature } from "@/features/rate-limit";
+import { securityHeadersFeature } from "@/features/security-headers";
 import {
   type FieldIssue,
   PROBLEM_CONTENT_TYPE,
   problemResponse,
   validationProblem,
-  UnauthenticatedError,
+  HttpProblemError,
 } from "@/lib/errors";
 import type { Logger } from "@/lib/logger";
 import { contextOf, requestContext } from "@/lib/request-context";
@@ -56,6 +59,14 @@ export function createApp({ env, logger, database }: AppDeps) {
   return new Elysia({ serve: { maxRequestBodySize: env.BODY_LIMIT_BYTES } })
     .use(requestContext(logger))
     .use(
+      securityHeadersFeature({
+        hsts: env.NODE_ENV === "production",
+        htmlPaths: [OPENAPI_PATH],
+      }),
+    )
+    .use(rateLimitFeature(env))
+    .use(openapiFeature(env))
+    .use(
       cors({ origin: env.CORS_ORIGINS.length > 0 ? env.CORS_ORIGINS : false }),
     )
     .onError("global", ({ error, request }) => {
@@ -74,16 +85,8 @@ export function createApp({ env, logger, database }: AppDeps) {
           },
         );
       }
-      if (error instanceof UnauthenticatedError) {
-        return problemResponse(
-          {
-            status: 401,
-            code: "unauthenticated",
-            title: "Authentication required",
-          },
-          request,
-          requestId,
-        );
+      if (error instanceof HttpProblemError) {
+        return problemResponse(error.problem, request, requestId);
       }
       if (error instanceof NotFound) {
         return problemResponse(

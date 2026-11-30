@@ -59,6 +59,8 @@ These still apply in direct-commit mode.
 - Elysia 2 lifecycle hooks take the scope as the first argument: `.onError("global", fn)`, `.derive("global", fn)`.
 - The Elysia 2 error handler has no `code` in its context. Match on the error classes exported by `elysia` (`ValidationError`, `NotFound`, `ParseError`).
 - Elysia 2 has no `resolve`. `derive` takes its place and runs after validation. Anything that must run before validation, such as an auth check, goes in `onTransform`.
+- Define a route at a prefix's root with the path `""`, not `"/"`. With `"/"` the OpenAPI document lists it with a trailing slash.
+- A feature is one folder under `src/features/` whose `index.ts` exports one function, attached by one line in `src/app.ts`.
 - `src/db/*/auth-schema.ts` is generated. Change `src/features/auth/options.ts`, then run `auth:generate` and `db:generate`.
 - Read a generated SQLite migration before committing it. SQLite cannot add a NOT NULL or foreign-key column to an existing table, and drizzle-kit can emit a statement that fails.
 - A route returns an expected error with `status(404, toProblem(...))` and declares that status in its `response` schema. A handler cannot return a mix of a plain object and a `Response`.

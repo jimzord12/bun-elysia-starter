@@ -53,6 +53,7 @@ The versions below are what installs with a 3-day `minimumReleaseAge` gate on th
 | Package                          | Reason                                                                                          |
 | -------------------------------- | ----------------------------------------------------------------------------------------------- |
 | @elysia/opentelemetry 2.0.0-rc.0 | Pulls in `@opentelemetry/sdk-node ^0.200.0`, which has three high-severity advisories. ADR 0005 |
+| elysia-rate-limit 5.1.2          | Runs after the auth guard, so requests rejected with 401 are never limited. ADR 0010            |
 | `@elysiajs/*`                    | The Elysia 1.x plugin scope                                                                     |
 | eslint, typescript-eslint        | typescript-eslint 8.74 requires TypeScript `<6.1.0`                                             |
 | drizzle-orm 1.0.0-rc.6           | Release candidate. ADR 0003                                                                     |
@@ -77,7 +78,7 @@ Run on Bun 1.4.5 in a scratch project, not committed:
 
 Verified later, in milestone 4: better-auth 1.7.28 on Elysia 2 with both dialects (sign-up, sign-in, sign-out, session lookup, account deletion), and its CLI (`bunx auth@1.7.28 generate`) producing Drizzle table definitions for SQLite and PostgreSQL.
 
-Not run yet: any rate-limit plugin, a bundled build, the container.
+Not run yet: a bundled build, the container.
 
 ## Audit on 2026-11-30
 

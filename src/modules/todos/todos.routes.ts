@@ -46,7 +46,7 @@ export const todosRoutes = (service: TodosService, guard: AuthGuard) =>
   new Elysia({ name: "todos", prefix: "/v1/todos" })
     .use(guard)
     .post(
-      "/",
+      "",
       {
         body: createTodoBody,
         response: { 201: todoDto, 401: problemDto, 422: problemDto },
@@ -59,7 +59,7 @@ export const todosRoutes = (service: TodosService, guard: AuthGuard) =>
       },
     )
     .get(
-      "/",
+      "",
       { response: { 200: todoPageDto, 401: problemDto, 422: problemDto } },
       async ({ request, set, status, userId }) => {
         const query = parseTodoListQuery(new URL(request.url));

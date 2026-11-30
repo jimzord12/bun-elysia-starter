@@ -24,6 +24,14 @@ const baseSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32).optional(),
   /** Comma-separated list of origins allowed to call the API from a browser. Empty allows none. */
   CORS_ORIGINS: z.string().default("").transform(csv),
+  /** Serve the OpenAPI document and UI at /openapi. Defaults to on, except in production. */
+  OPENAPI_ENABLED: z.enum(["true", "false"]).optional(),
+  /** Requests one client may make per window. */
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().default(120),
+  /** Length of the rate-limit window, in milliseconds. */
+  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
+  /** Set to true only behind a proxy you control: the client address is then read from X-Forwarded-For. */
+  TRUST_PROXY: z.enum(["true", "false"]).default("false"),
   /** Largest accepted request body, in bytes. */
   BODY_LIMIT_BYTES: z.coerce.number().int().positive().default(1_048_576),
   /** How long shutdown waits for in-flight requests, in milliseconds. */
@@ -45,6 +53,11 @@ const envSchema = baseSchema
   .transform((env) => ({
     ...env,
     BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET ?? DEVELOPMENT_SECRET,
+    OPENAPI_ENABLED:
+      env.OPENAPI_ENABLED === undefined
+        ? env.NODE_ENV !== "production"
+        : env.OPENAPI_ENABLED === "true",
+    TRUST_PROXY: env.TRUST_PROXY === "true",
   }));
 
 /** The names of every environment variable the app reads. */

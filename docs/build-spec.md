@@ -146,6 +146,7 @@ docs/
   runbook.md
   api-conventions.md
   build-spec.md            # this file
+  backlog/                 # how Backlog.md is used here, plus the generated graph
   work-organization.md     # workflow rules (carried over)
   work/                    # work packages (carried over)
   legacy/                  # superseded design docs from the earlier template repo
@@ -187,7 +188,9 @@ tests/
   helpers/                 # createTestApp, fakes, db setup
   manifest.test.ts         # checks feature-manifest paths exist
 scripts/
+  check-backlog.ts         # enforces the backlog conventions
   seed.ts
+backlog/                   # Backlog.md records: tasks, milestones, drafts
 compose.yaml               # postgres for dev and test
 Dockerfile  .dockerignore
 drizzle.postgres.config.ts  drizzle.sqlite.config.ts
@@ -381,7 +384,8 @@ For humans: what the template is, the stack, quick start in five commands, link 
 - `check`: `bun check`
 - `test`: `bun test`
 - `knip`: `knip`
-- `verify`: lint, fmt:check, check, test, in that order, failing fast
+- `backlog:check`: `bun scripts/check-backlog.ts`
+- `verify`: lint, fmt:check, check, backlog:check, test, in that order, failing fast
 - `db:generate`, `db:migrate`, `db:seed` for the active dialect
 - `prepare`: `husky`
 

@@ -42,6 +42,12 @@ The versions below are what installs with a 3-day `minimumReleaseAge` gate on th
 | oxlint-tsgolint | 7.0.2009 | Type-aware backend for oxlint |
 | pino-pretty | 13.2.0 | Dev log output only |
 
+## Tools run without installing
+
+| Tool | Version | Published | How | Notes |
+| --- | --- | --- | --- | --- |
+| backlog.md | 1.57.4 | 2026-11-22 | `bunx backlog.md@1.57.4` | Work tracking. ADR 0006. Conventions and tool notes in `docs/backlog/` |
+
 ## Not installed
 
 | Package | Reason |

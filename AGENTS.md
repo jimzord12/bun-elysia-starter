@@ -9,6 +9,20 @@ A GitHub template for TypeScript web backends on Bun and Elysia 2. Status: see `
 3. Read [the backlog guide](docs/backlog/README.md). Work is tracked with Backlog.md: pick from `backlog task list --ready`, keep the task record current, and run `bun scripts/check-backlog.ts` before finishing.
 4. Work on one milestone at a time. End each with `bun run verify` passing and a summary for the maintainer.
 
+## Commands
+
+| Command                  | What it does                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `bun run verify`         | Lint, format check, type check, backlog check, tests. The definition of done |
+| `bun run fmt`            | Format the project                                                           |
+| `bun run lint`           | oxlint with type-aware rules                                                 |
+| `bun run check`          | Type check with `bun check`                                                  |
+| `bun run knip`           | Find unused files, exports and dependencies                                  |
+| `bun run backlog <args>` | The pinned Backlog.md command                                                |
+| `bun run backlog:graph`  | Regenerate `docs/backlog/graph.md` after any task change                     |
+
+Git hooks format staged files and lint on commit, check the commit message, and run `verify` on push.
+
 ## Git
 
 - `main` is the trunk.
@@ -29,6 +43,7 @@ These still apply in direct-commit mode.
 - Elysia 2 routes are `(path, hook, handler)`. The 1.x order throws at startup.
 - Elysia 2 plugins come from the `@elysia/` scope, never `@elysiajs/`.
 - Pre-release packages are pinned to exact versions.
+- Inside package scripts and hooks, call `bun fmt --no-script` and `bun check --no-script`. Without the flag Bun runs the package script of the same name.
 - Do not add a dependency that is not in the build spec without an ADR and the maintainer's approval.
 - Change backlog records with the `backlog` command, never by editing the markdown. Every task belongs to a milestone, and every milestone has at least one task.
 

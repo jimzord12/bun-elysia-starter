@@ -1,0 +1,9 @@
+[install]
+# Refuse package versions published in the last 3 days (value in seconds).
+minimumReleaseAge = 259200
+# Save exact versions, so the lockfile and package.json agree.
+exact = true
+
+[run]
+# Run package binaries with Bun even when they ask for Node.
+bun = true

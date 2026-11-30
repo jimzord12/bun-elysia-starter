@@ -43,7 +43,7 @@ export function findProblems(backlog: Backlog): string[] {
   const problems: string[] = [];
   const tasks = new Map(backlog.tasks.map((task) => [task.id, task]));
   const milestones = new Map(backlog.milestones.map((m) => [m.id, m]));
-  const active = backlog.tasks.filter((task) => !task.archived).sort(byId);
+  const active = backlog.tasks.filter((task) => !task.archived).toSorted(byId);
 
   for (const task of active) {
     if (task.milestone === null) {
@@ -89,7 +89,7 @@ export function findProblems(backlog: Backlog): string[] {
     }
   }
 
-  for (const milestone of [...backlog.milestones].sort(byId)) {
+  for (const milestone of [...backlog.milestones].toSorted(byId)) {
     const hasTask = backlog.tasks.some(
       (task) => task.milestone === milestone.id,
     );
@@ -123,7 +123,7 @@ function findCycles(tasks: Task[]): string[] {
     state.set(id, "done");
   };
 
-  for (const task of [...tasks].sort(byId)) visit(task.id, []);
+  for (const task of [...tasks].toSorted(byId)) visit(task.id, []);
   return cycles;
 }
 
@@ -138,7 +138,8 @@ export function milestoneWaitsOn(backlog: Backlog): Map<string, string[]> {
       for (const dependencyId of task.dependencies) {
         const dependency = tasks.get(dependencyId);
         if (
-          dependency?.milestone != null &&
+          dependency !== undefined &&
+          dependency.milestone !== null &&
           dependency.milestone !== milestone.id &&
           dependency.status !== FINAL_STATUS
         ) {
@@ -148,7 +149,7 @@ export function milestoneWaitsOn(backlog: Backlog): Map<string, string[]> {
     }
     result.set(
       milestone.id,
-      [...waitsOn].sort((a, b) => idNumber(a) - idNumber(b)),
+      [...waitsOn].toSorted((a, b) => idNumber(a) - idNumber(b)),
     );
   }
   return result;
@@ -171,8 +172,10 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 export function renderGraph(backlog: Backlog): string {
-  const milestones = backlog.milestones.filter((m) => !m.archived).sort(byId);
-  const tasks = backlog.tasks.filter((task) => !task.archived).sort(byId);
+  const milestones = backlog.milestones
+    .filter((m) => !m.archived)
+    .toSorted(byId);
+  const tasks = backlog.tasks.filter((task) => !task.archived).toSorted(byId);
   const waitsOn = milestoneWaitsOn(backlog);
   const lines: string[] = [
     "# Backlog dependency graph",
@@ -246,9 +249,9 @@ function parseFile(text: string): {
   const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
   if (match === null) return { meta: {}, body: text };
   const parsed: unknown = Bun.YAML.parse(match[1] ?? "");
-  const meta =
+  const meta: Record<string, unknown> =
     typeof parsed === "object" && parsed !== null
-      ? (parsed as Record<string, unknown>)
+      ? Object.fromEntries(Object.entries(parsed))
       : {};
   return { meta, body: match[2] ?? "" };
 }
@@ -259,7 +262,7 @@ const asString = (value: unknown): string | null =>
 async function markdownFiles(directory: string): Promise<string[]> {
   try {
     const names = await readdir(directory);
-    return names.filter((name) => name.endsWith(".md")).sort();
+    return names.filter((name) => name.endsWith(".md")).toSorted();
   } catch {
     return [];
   }

@@ -1,0 +1,21 @@
+# Read by `bun fmt`. Files the formatter must leave alone.
+
+# Third-party skills, pinned by hash in skills-lock.json
+.agents/
+skills/
+skills-lock.json
+
+# Managed by the backlog command
+backlog/
+
+# Generated
+docs/backlog/graph.md
+bun.lock
+
+# Carried over unchanged from the earlier template
+GLOSSARY.md
+docs/work-organization.md
+docs/work/
+docs/legacy/
+
+LICENSE

@@ -5,6 +5,7 @@ Owner: reviews every milestone. Do not start a milestone before the previous one
 Spec date: 2026-11-30. Revision 02.
 
 Changes in revision 02:
+
 - Milestone 0 is done. Verified names and versions are in `docs/libraries.md`; deviations are in `docs/adr/`.
 - Elysia 2 is pinned to a release candidate, plugins use the `@elysia/*` scope, and routes use the new argument order.
 - `bun lint` is not in stable Bun yet. Lint uses oxlint until it is (ADR 0002).
@@ -37,37 +38,38 @@ Non-goals: queues and background jobs, caching, file uploads, websockets, email,
 
 ## 2. Locked decisions
 
-| Area | Decision |
-|---|---|
-| Language | TypeScript 7, strict |
-| Runtime, package manager, test runner | Bun, latest stable 1.4.x |
-| Framework | Elysia 2, pinned to an exact release candidate until 2.0.0 stable ships (ADR 0001) |
-| Validation and DTOs | Zod (via Standard Schema in Elysia routes) |
-| Typed API client for tests | Eden (Elysia's typed client). Mandatory |
-| ORM | Drizzle ORM + drizzle-kit |
-| Databases | PostgreSQL and SQLite both shipped. One is chosen at project init, the other deleted |
-| DB drivers | Bun built-ins only (Bun SQL for Postgres, `bun:sqlite` for SQLite) |
-| Auth | better-auth, as a removable feature |
-| Logging | pino, JSON to stdout, no worker-thread transports |
-| Format, type check | Bun built-ins: `bun fmt`, `bun check` |
-| Lint | oxlint + oxlint-tsgolint, configured in `.oxlintrc.json`. Switch to `bun lint` when it ships in a stable Bun (ADR 0002) |
-| Git hooks | husky. No lint-staged |
-| Commit messages | Conventional Commits, enforced by commitlint |
-| Dead code | knip, in CI |
-| Secret scanning | gitleaks, in CI only (not in hooks) |
-| Error handling | custom `Result` type for expected failures, throw for bugs |
-| Dependency injection | plain factory functions + one composition root. No container library |
-| Test DB | compose file for Postgres, in-memory for SQLite. No Testcontainers |
-| Distribution | GitHub template repository |
-| Example module | Todo API, each todo owned by a user |
-| Migrations | One versioned history per dialect covering app and auth tables. better-auth's CLI generates its schema; drizzle-kit generates and applies every migration |
-| Git | `main` is the trunk. Short-lived PR branches, squash merge |
+| Area                                  | Decision                                                                                                                                                  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language                              | TypeScript 7, strict                                                                                                                                      |
+| Runtime, package manager, test runner | Bun, latest stable 1.4.x                                                                                                                                  |
+| Framework                             | Elysia 2, pinned to an exact release candidate until 2.0.0 stable ships (ADR 0001)                                                                        |
+| Validation and DTOs                   | Zod (via Standard Schema in Elysia routes)                                                                                                                |
+| Typed API client for tests            | Eden (Elysia's typed client). Mandatory                                                                                                                   |
+| ORM                                   | Drizzle ORM + drizzle-kit                                                                                                                                 |
+| Databases                             | PostgreSQL and SQLite both shipped. One is chosen at project init, the other deleted                                                                      |
+| DB drivers                            | Bun built-ins only (Bun SQL for Postgres, `bun:sqlite` for SQLite)                                                                                        |
+| Auth                                  | better-auth, as a removable feature                                                                                                                       |
+| Logging                               | pino, JSON to stdout, no worker-thread transports                                                                                                         |
+| Format, type check                    | Bun built-ins: `bun fmt`, `bun check`                                                                                                                     |
+| Lint                                  | oxlint + oxlint-tsgolint, configured in `.oxlintrc.json`. Switch to `bun lint` when it ships in a stable Bun (ADR 0002)                                   |
+| Git hooks                             | husky. No lint-staged                                                                                                                                     |
+| Commit messages                       | Conventional Commits, enforced by commitlint                                                                                                              |
+| Dead code                             | knip, in CI                                                                                                                                               |
+| Secret scanning                       | gitleaks, in CI only (not in hooks)                                                                                                                       |
+| Error handling                        | custom `Result` type for expected failures, throw for bugs                                                                                                |
+| Dependency injection                  | plain factory functions + one composition root. No container library                                                                                      |
+| Test DB                               | compose file for Postgres, in-memory for SQLite. No Testcontainers                                                                                        |
+| Distribution                          | GitHub template repository                                                                                                                                |
+| Example module                        | Todo API, each todo owned by a user                                                                                                                       |
+| Migrations                            | One versioned history per dialect covering app and auth tables. better-auth's CLI generates its schema; drizzle-kit generates and applies every migration |
+| Git                                   | `main` is the trunk. Short-lived PR branches, squash merge                                                                                                |
 
 ## 3. Dependencies
 
 Exact versions and publish dates are in `docs/libraries.md`. That file is the source of truth; this list names the packages.
 
 Runtime:
+
 - `elysia` (v2 release candidate, exact pin)
 - Elysia 2 peer dependencies, installed explicitly: `typebox`, `exact-mirror`, `openapi-types`
 - `zod`
@@ -81,6 +83,7 @@ Runtime:
 Elysia 2 plugins live under the `@elysia/` scope. The `@elysiajs/` scope is the 1.x line; do not install from it.
 
 Dev:
+
 - `typescript` (v7)
 - `@types/bun`
 - `drizzle-kit`
@@ -203,13 +206,13 @@ commitlint.config.ts
 
 Each todo belongs to the signed-in user. All routes are under `/v1`.
 
-| Route | Pattern it teaches |
-|---|---|
-| `POST /todos` | Create and return `201`. Validate the body; an invalid title is an expected failure with a typed error |
-| `GET /todos` | Validate and apply a completion filter; return a consistently ordered, paginated list |
-| `GET /todos/:id` | Return the owned todo, or map a missing record to `404` |
-| `PATCH /todos/:id` | Validate and persist a partial update; missing todo maps to `404` |
-| `DELETE /todos/:id` | Delete the owned todo, return `204`, and verify the row is gone |
+| Route               | Pattern it teaches                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| `POST /todos`       | Create and return `201`. Validate the body; an invalid title is an expected failure with a typed error |
+| `GET /todos`        | Validate and apply a completion filter; return a consistently ordered, paginated list                  |
+| `GET /todos/:id`    | Return the owned todo, or map a missing record to `404`                                                |
+| `PATCH /todos/:id`  | Validate and persist a partial update; missing todo maps to `404`                                      |
+| `DELETE /todos/:id` | Delete the owned todo, return `204`, and verify the row is gone                                        |
 
 - A todo that belongs to another user returns `404`, never `403`, and the row is left intact.
 - Deleting an account removes its todos and invalidates its sessions.
@@ -245,9 +248,7 @@ Direction is one way: routes -> service -> repo.
 `src/lib/result.ts`, about ten lines:
 
 ```ts
-export type Result<T, E> =
-  | { ok: true; value: T }
-  | { ok: false; error: E };
+export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 export const ok = <T>(value: T) => ({ ok: true, value }) as const;
 export const err = <E>(error: E) => ({ ok: false, error }) as const;
 ```
@@ -299,13 +300,13 @@ export const err = <E>(error: E) => ({ ok: false, error }) as const;
 
 Each feature lives in `src/features/<name>/`, exports one Elysia plugin from its `index.ts`, and is attached by exactly one line in `app.ts`.
 
-| Feature | What it does | Notes |
-|---|---|---|
-| auth | better-auth mounted under a prefix, plus a guard that resolves the session, returns `401` when required, and passes the user ID to handlers | Cookie sessions, email and password sign-up. `GET /me` for the profile. Owns its tables in both dialect schemas. Removing auth also removes todo ownership; the removal recipe must cover that, including a schema migration for projects with existing data |
-| openapi | Serves the OpenAPI document and UI, generated from Zod DTOs | Disabled or protected in production via env |
-| rate-limit | Per-IP limit with sane defaults | Prefer a maintained Elysia 2 plugin; if none, a small in-memory limiter. Decision record either way |
-| security-headers | Sets standard security headers | A few lines, no dependency |
-| telemetry | OpenTelemetry tracing | Deferred. Not built until the plugin depends on a patched SDK (ADR 0005) |
+| Feature          | What it does                                                                                                                                | Notes                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| auth             | better-auth mounted under a prefix, plus a guard that resolves the session, returns `401` when required, and passes the user ID to handlers | Cookie sessions, email and password sign-up. `GET /me` for the profile. Owns its tables in both dialect schemas. Removing auth also removes todo ownership; the removal recipe must cover that, including a schema migration for projects with existing data |
+| openapi          | Serves the OpenAPI document and UI, generated from Zod DTOs                                                                                 | Disabled or protected in production via env                                                                                                                                                                                                                  |
+| rate-limit       | Per-IP limit with sane defaults                                                                                                             | Prefer a maintained Elysia 2 plugin; if none, a small in-memory limiter. Decision record either way                                                                                                                                                          |
+| security-headers | Sets standard security headers                                                                                                              | A few lines, no dependency                                                                                                                                                                                                                                   |
+| telemetry        | OpenTelemetry tracing                                                                                                                       | Deferred. Not built until the plugin depends on a patched SDK (ADR 0005)                                                                                                                                                                                     |
 
 Always on, not removable: CORS with an allowlist from env, body size limit, request ID, error handler, health endpoints.
 
@@ -330,6 +331,7 @@ Always on, not removable: CORS with an allowlist from env, body size limit, requ
 ### AGENTS.md (under about 100 lines)
 
 Contains, in this order:
+
 1. What this repo is, in two lines.
 2. Commands: dev, verify, test, db generate, db migrate, seed.
 3. Definition of done: `bun run verify` passes, manifest updated if a feature changed, decision record added if a choice was made. The fuller checklist is `.agents/references/definition-of-done.md`.
@@ -377,11 +379,12 @@ For humans: what the template is, the stack, quick start in five commands, link 
 
 ### package.json scripts
 
-- `dev`: run with watch, pretty logs
-- `start`: run for production
+- `dev`: run with watch, pretty logs (added in M2 with the entry point)
+- `start`: run for production (added in M2)
 - `lint`: `oxlint --type-aware` (becomes `bun lint` later; one-line change)
-- `fmt`: `bun fmt`, and `fmt:check`: `bun fmt --check`
-- `check`: `bun check`
+- `fmt`: `bun fmt --no-script`, and `fmt:check`: `bun fmt --no-script --check`
+- `check`: `bun check --no-script`
+- The `--no-script` flag matters: without it Bun runs the package script of the same name. Files the formatter must not touch are listed in `.prettierignore`, which `bun fmt` reads.
 - `test`: `bun test`
 - `knip`: `knip`
 - `backlog:check`: `bun scripts/check-backlog.ts`
@@ -437,34 +440,42 @@ For humans: what the template is, the stack, quick start in five commands, link 
 Each ends with: `bun run verify` green, a summary, STOP for review.
 
 **M0. Verify and record (no application code). Done in revision 02.**
+
 - Output: `docs/libraries.md`, ADRs 0001 to 0005, this spec revision.
 - Accept: owner can see exact package names and versions, and every fallback is explained.
 
 **M1. Skeleton and guardrails**
+
 - package.json, tsconfig, bunfig, lint config, scripts, husky hooks, commitlint, knip, `.claude` hook, `.vscode`, AGENTS.md, CLAUDE.md, minimal CI running verify.
 - Accept: a deliberately bad commit is blocked by each hook; CI is green on an empty app.
 
 **M2. Core runtime**
+
 - env, logger, result, errors, request context, `createApp`, `index.ts` with graceful shutdown, health module, CORS, body limit, global error handler.
 - Accept: tests prove the error shape, request ID propagation into logs and response, invalid env fails startup, shutdown closes cleanly.
 
 **M3. Databases and example module**
+
 - Both dialects, drizzle configs, migrations, `db/index.ts` switch, todos module full slice (five routes, without ownership yet), repo contract test, seed script, compose file, `/ready`.
 - Accept: the same test suite passes with `DB_DIALECT=postgres` and `DB_DIALECT=sqlite`.
 
 **M4. Auth**
+
 - better-auth feature for both dialects, guard, `GET /me`, todo ownership, auth tables folded into the one migration history.
 - Accept: tests cover sign up, sign in, sign out, each todo route with and without a session, a second user getting `404` on someone else's todo with the row intact, and account deletion removing the user's todos and sessions.
 
 **M5. Remaining features**
+
 - openapi, rate-limit, security-headers. Telemetry only if ADR 0005 has been lifted.
 - Accept: the OpenAPI document contains real schemas for todo routes; rate limit returns the standard error shape.
 
 **M6. Delivery**
+
 - Dockerfile, full CI (matrix, knip, gitleaks, audit, image build), Renovate or Dependabot.
 - Accept: the image runs, answers `/health`, and shuts down cleanly on SIGTERM.
 
 **M7. Docs and the removal drill**
+
 - architecture, api-conventions, runbook, README, template-guide, feature-manifest, manifest test.
 - Removal drill: for each feature and for each dialect, follow the written recipe on a scratch branch and run verify. Fix the recipe or the isolation until it passes without improvising. Add the drill as a template-only CI job if practical.
 - Accept: every feature can be removed, and either database chosen, by following the guide exactly.

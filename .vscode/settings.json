@@ -1,0 +1,11 @@
+{
+  "editor.formatOnSave": false,
+  "runOnSave.commands": [
+    {
+      "globMatch": "**/*.{ts,tsx,js,json,md,yml,yaml,toml}",
+      "command": "bun fmt --no-script ${file}",
+      "runIn": "backend",
+      "runningStatusMessage": "Formatting ${fileBasename}"
+    }
+  ]
+}

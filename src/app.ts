@@ -9,7 +9,7 @@ import {
 import type { Env } from "@/config/env";
 import type { Database } from "@/db";
 import { authFeature } from "@/features/auth";
-import { OPENAPI_PATH, openapiFeature } from "@/features/openapi";
+import { openapiFeature } from "@/features/openapi";
 import { rateLimitFeature } from "@/features/rate-limit";
 import { securityHeadersFeature } from "@/features/security-headers";
 import {
@@ -58,12 +58,7 @@ export function createApp({ env, logger, database }: AppDeps) {
 
   return new Elysia({ serve: { maxRequestBodySize: env.BODY_LIMIT_BYTES } })
     .use(requestContext(logger))
-    .use(
-      securityHeadersFeature({
-        hsts: env.NODE_ENV === "production",
-        htmlPaths: [OPENAPI_PATH],
-      }),
-    )
+    .use(securityHeadersFeature({ hsts: env.NODE_ENV === "production" }))
     .use(rateLimitFeature(env))
     .use(openapiFeature(env))
     .use(

@@ -80,6 +80,13 @@
         "no-restricted-properties": "off",
         "typescript/no-unsafe-type-assertion": "off"
       }
+    },
+    {
+      "files": ["src/db/*/schema.ts"],
+      "rules": {
+        "unicorn/require-module-specifiers": "off",
+        "unicorn/no-empty-file": "off"
+      }
     }
   ],
   "ignorePatterns": ["backlog/**", ".agents/**", "skills/**", "docs/**"]

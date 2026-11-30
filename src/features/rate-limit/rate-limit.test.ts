@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
+import { Elysia } from "elysia";
 import { createTestApp } from "../../../tests/helpers/create-test-app";
+import { rateLimitFeature } from "./index";
 
 const get = (
   app: Awaited<ReturnType<typeof createTestApp>>["app"],
@@ -8,12 +10,15 @@ const get = (
 ): Promise<Response> =>
   app.handle(new Request(`http://localhost:3000${path}`, { headers }));
 
+// "/anything" is an unknown route. The limiter runs before routing, so it counts all the same,
+// and the tests need no other feature or module.
+
 test("requests over the limit get 429 problem details with Retry-After", async () => {
   const { app, close } = await createTestApp({ env: { RATE_LIMIT_MAX: "3" } });
   for (let index = 0; index < 3; index += 1) {
-    expect((await get(app, "/v1/me")).status).toBe(401);
+    expect((await get(app, "/anything")).status).toBe(404);
   }
-  const limited = await get(app, "/v1/me");
+  const limited = await get(app, "/anything");
   expect(limited.status).toBe(429);
   expect(limited.headers.get("content-type")).toContain(
     "application/problem+json",
@@ -24,6 +29,14 @@ test("requests over the limit get 429 problem details with Retry-After", async (
     status: 429,
     requestId: limited.headers.get("x-request-id"),
   });
+  await close();
+});
+
+test("responses report the limit and what is left", async () => {
+  const { app, close } = await createTestApp({ env: { RATE_LIMIT_MAX: "5" } });
+  const response = await get(app, "/anything");
+  expect(response.headers.get("ratelimit-limit")).toBe("5");
+  expect(response.headers.get("ratelimit-remaining")).toBe("4");
   await close();
 });
 
@@ -40,32 +53,33 @@ test("behind a trusted proxy, each forwarded client has its own limit", async ()
     env: { RATE_LIMIT_MAX: "1", TRUST_PROXY: "true" },
   });
   expect(
-    (await get(app, "/v1/me", { "x-forwarded-for": "203.0.113.1" })).status,
-  ).toBe(401);
+    (await get(app, "/anything", { "x-forwarded-for": "203.0.113.1" })).status,
+  ).toBe(404);
   expect(
-    (await get(app, "/v1/me", { "x-forwarded-for": "203.0.113.1" })).status,
+    (await get(app, "/anything", { "x-forwarded-for": "203.0.113.1" })).status,
   ).toBe(429);
   expect(
-    (await get(app, "/v1/me", { "x-forwarded-for": "203.0.113.2, 10.0.0.1" }))
-      .status,
-  ).toBe(401);
+    (
+      await get(app, "/anything", {
+        "x-forwarded-for": "203.0.113.2, 10.0.0.1",
+      })
+    ).status,
+  ).toBe(404);
   await close();
 });
 
 test("without a trusted proxy, X-Forwarded-For is ignored", async () => {
   const { app, close } = await createTestApp({ env: { RATE_LIMIT_MAX: "1" } });
   expect(
-    (await get(app, "/v1/me", { "x-forwarded-for": "203.0.113.1" })).status,
-  ).toBe(401);
+    (await get(app, "/anything", { "x-forwarded-for": "203.0.113.1" })).status,
+  ).toBe(404);
   expect(
-    (await get(app, "/v1/me", { "x-forwarded-for": "203.0.113.2" })).status,
+    (await get(app, "/anything", { "x-forwarded-for": "203.0.113.2" })).status,
   ).toBe(429);
   await close();
 });
 
 test("the limit resets when the window ends", async () => {
-  const { rateLimitFeature } = await import("./index");
-  const { Elysia } = await import("elysia");
   let time = 1_000_000;
   const app = new Elysia()
     .use(
@@ -83,12 +97,4 @@ test("the limit resets when the window ends", async () => {
   expect(await call()).toBe(429);
   time += 1000;
   expect(await call()).toBe(200);
-});
-
-test("responses report the limit and what is left", async () => {
-  const { app, close } = await createTestApp({ env: { RATE_LIMIT_MAX: "5" } });
-  const response = await get(app, "/v1/me");
-  expect(response.headers.get("ratelimit-limit")).toBe("5");
-  expect(response.headers.get("ratelimit-remaining")).toBe("4");
-  await close();
 });

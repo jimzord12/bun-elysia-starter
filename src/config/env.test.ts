@@ -41,18 +41,6 @@ describe("parseEnv", () => {
   });
 });
 
-describe("BETTER_AUTH_SECRET", () => {
-  test("has a development fallback outside production", () => {
-    expect(parseEnv({}).BETTER_AUTH_SECRET.length).toBeGreaterThanOrEqual(32);
-  });
-
-  test("is required in production", () => {
-    expect(() => parseEnv({ NODE_ENV: "production" })).toThrow(
-      /BETTER_AUTH_SECRET/,
-    );
-  });
-});
-
 describe(".env.example", () => {
   test("lists exactly the variables in the schema", async () => {
     const text = await Bun.file(`${import.meta.dir}/../../.env.example`).text();

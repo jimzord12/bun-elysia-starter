@@ -1,22 +1,9 @@
 import { expect, test } from "bun:test";
 import { createTestApp } from "../../../tests/helpers/create-test-app";
 
+type Schema = { properties?: Record<string, unknown> };
 type Operation = {
-  requestBody?: {
-    content: Record<
-      string,
-      { schema: { properties?: Record<string, unknown> } }
-    >;
-  };
-  responses: Record<
-    string,
-    {
-      content?: Record<
-        string,
-        { schema: { properties?: Record<string, unknown> } }
-      >;
-    }
-  >;
+  responses: Record<string, { content?: Record<string, { schema: Schema }> }>;
 };
 type Document = {
   openapi: string;
@@ -28,49 +15,40 @@ const get = (
   path: string,
 ): Promise<Response> => app.handle(new Request(`http://localhost:3000${path}`));
 
-test("the document describes the todo routes with real schemas", async () => {
+// These tests use only the always-on health routes, so they survive the removal of any other feature or module.
+
+test("the document is generated from the routes' Zod schemas, including declared errors", async () => {
   const { app, close } = await createTestApp();
   const response = await get(app, "/openapi/json");
   expect(response.status).toBe(200);
   const document = (await response.json()) as Document;
   expect(document.openapi).toMatch(/^3\./);
 
-  const create = document.paths["/v1/todos"]?.["post"];
-  expect(
-    Object.keys(
-      create?.requestBody?.content["application/json"]?.schema.properties ?? {},
-    ),
-  ).toEqual(["title"]);
-  expect(Object.keys(create?.responses ?? {}).toSorted()).toEqual([
-    "201",
-    "401",
-    "422",
+  const ready = document.paths["/ready"]?.["get"];
+  expect(Object.keys(ready?.responses ?? {}).toSorted()).toEqual([
+    "200",
+    "503",
   ]);
   expect(
     Object.keys(
-      create?.responses["201"]?.content?.["application/json"]?.schema
+      ready?.responses["200"]?.content?.["application/json"]?.schema
         .properties ?? {},
     ),
-  ).toEqual(["id", "title", "completed", "createdAt", "updatedAt"]);
+  ).toEqual(["status"]);
   expect(
     Object.keys(
-      create?.responses["422"]?.content?.["application/json"]?.schema
+      ready?.responses["503"]?.content?.["application/json"]?.schema
         .properties ?? {},
     ),
   ).toContain("requestId");
-
-  expect(
-    Object.keys(document.paths["/v1/todos/{id}"] ?? {}).toSorted(),
-  ).toEqual(["delete", "get", "patch"]);
-  expect(document.paths["/v1/me"]).toBeDefined();
   await close();
 });
 
-test("better-auth's own endpoints are left out of the document", async () => {
+test("endpoints mounted outside the route schemas are left out", async () => {
   const { app, close } = await createTestApp();
   const document = (await (await get(app, "/openapi/json")).json()) as Document;
   expect(
-    Object.keys(document.paths).filter((path) => path.startsWith("/api/auth")),
+    Object.keys(document.paths).filter((path) => path.startsWith("/api/")),
   ).toEqual([]);
   await close();
 });
@@ -80,6 +58,8 @@ test("the UI page is served as HTML", async () => {
   const response = await get(app, "/openapi");
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toContain("text/html");
+  // The page loads scripts, so it must not carry the JSON-only policy.
+  expect(response.headers.get("content-security-policy")).toBeNull();
   await close();
 });
 

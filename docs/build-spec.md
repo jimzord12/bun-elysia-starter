@@ -4,6 +4,8 @@ Audience: the coding agent (Claude Code) that builds this repo.
 Owner: reviews every milestone. Do not start a milestone before the previous one is approved.
 Spec date: 2026-11-30. Revision 02.
 
+**Status, 2026-11-30: milestones 0 to 7 are complete.** This file is the original plan. Where the build departed from it, the decision records in `docs/adr/` (0007 to 0012) say how and why, and `docs/architecture.md`, `docs/template-guide.md` and `docs/feature-manifest.md` describe the result. Read those for the current state; read this for the intent.
+
 Changes in revision 02:
 
 - Milestone 0 is done. Verified names and versions are in `docs/libraries.md`; deviations are in `docs/adr/`.

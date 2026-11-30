@@ -93,24 +93,16 @@ describe("GET /v1/me", () => {
 });
 
 describe("account deletion", () => {
-  test("requires the password, then removes the user, their sessions and their todos", async () => {
+  test("requires the password, then removes the user and their sessions", async () => {
     const user = await signUp(context.app);
-    const created = await context.app.handle(
-      new Request("http://localhost:3000/v1/todos", {
-        method: "POST",
-        headers: { "content-type": "application/json", cookie: user.cookie },
-        body: JSON.stringify({ title: "Will be removed with the account" }),
-      }),
-    );
-    expect(created.status).toBe(201);
 
-    const withoutPassword = await authRequest(
+    const wrongPassword = await authRequest(
       context.app,
       "/delete-user",
       { password: "wrong" },
       user.cookie,
     );
-    expect(withoutPassword.status).toBeGreaterThanOrEqual(400);
+    expect(wrongPassword.status).toBeGreaterThanOrEqual(400);
     expect((await me(user.cookie)).status).toBe(200);
 
     const deleted = await authRequest(
@@ -125,7 +117,7 @@ describe("account deletion", () => {
     expect((await signIn(context.app, user.email, user.password)).status).toBe(
       401,
     );
-    expect(await context.countRows("todos")).toBe(0);
+    expect(await context.countRows("user")).toBe(0);
     expect(await context.countRows("session")).toBe(0);
   });
 });

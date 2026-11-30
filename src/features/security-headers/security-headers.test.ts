@@ -8,7 +8,7 @@ const get = (
 
 test("every response carries the hardening headers, including errors", async () => {
   const { app, close } = await createTestApp();
-  for (const path of ["/health", "/nope", "/v1/me"]) {
+  for (const path of ["/health", "/anything"]) {
     const response = await get(app, path);
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(response.headers.get("x-frame-options")).toBe("DENY");
@@ -17,14 +17,6 @@ test("every response carries the hardening headers, including errors", async () 
       "default-src 'none'",
     );
   }
-  await close();
-});
-
-test("the documentation page is exempt from the JSON-only content security policy", async () => {
-  const { app, close } = await createTestApp();
-  const response = await get(app, "/openapi");
-  expect(response.headers.get("content-security-policy")).toBeNull();
-  expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   await close();
 });
 

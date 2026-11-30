@@ -4,7 +4,10 @@ import { type Database, createDatabase } from "@/db";
 const DEFAULT_TEST_URL =
   "postgres://postgres:postgres@localhost:54320/app_test";
 
-/** Which dialect the suite runs on. Set DB_DIALECT=postgres to run it against PostgreSQL. */
+/**
+ * Which dialect the suite runs on. Set DB_DIALECT=postgres to run it against PostgreSQL.
+ * @public
+ */
 export const testDialect: "sqlite" | "postgres" =
   Bun.env["DB_DIALECT"] === "postgres" ? "postgres" : "sqlite";
 

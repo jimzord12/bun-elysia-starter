@@ -1,10 +1,10 @@
 ---
 id: TASK-29
 title: Add the feature manifest and its test
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-11-30T19:17:31Z'
-updated_date: '2026-11-30T20:07:51Z'
+updated_date: '2026-11-30T20:29:52Z'
 labels: []
 milestone: m-7
 dependencies:
@@ -21,12 +21,18 @@ docs/feature-manifest.md and tests/manifest.test.ts.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The test fails on a missing path, package or env variable
+- [x] #1 The test fails on a missing path, package or env variable
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 bun run verify passes
-- [ ] #2 Task record is current and docs/backlog/graph.md is regenerated
-- [ ] #3 Discoveries outside this task's scope are captured as drafts
+- [x] #1 bun run verify passes
+- [x] #2 Task record is current and docs/backlog/graph.md is regenerated
+- [x] #3 Discoveries outside this task's scope are captured as drafts
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+docs/feature-manifest.md lists ten pieces in a YAML block. tests/manifest.test.ts checks every path, package, env variable, wiring line, table, requirement and recipe heading, 71 assertions in all.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -2,6 +2,10 @@ import { type AuthDeps, createAuth } from "./auth";
 import { createAuthGuard } from "./guard";
 import { authRoutes } from "./routes";
 
+/**
+ * The type a module asks for when its routes need a signed-in user.
+ * @public
+ */
 export type { AuthGuard } from "./guard";
 
 /**

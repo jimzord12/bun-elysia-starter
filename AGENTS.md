@@ -7,7 +7,8 @@ A GitHub template for TypeScript web backends on Bun and Elysia 2. Status: see `
 1. Read [the build spec](docs/build-spec.md). It defines the stack, the tree, the rules and the milestones.
 2. Read [the library list](docs/libraries.md) for exact package names and versions. Do not guess versions.
 3. Read [the backlog guide](docs/backlog/README.md). Work is tracked with Backlog.md: pick from `backlog task list --ready`, keep the task record current, and run `bun scripts/check-backlog.ts` before finishing.
-4. Work on one milestone at a time. End each with `bun run verify` passing and a summary for the maintainer.
+4. Read [the architecture](docs/architecture.md) before changing code, and [the template guide](docs/template-guide.md) before adding or removing a feature, a module or a database. Keep [the feature manifest](docs/feature-manifest.md) in step with what you change.
+5. Work on one milestone at a time. End each with `bun run verify` passing and a summary for the maintainer.
 
 ## Commands
 
@@ -73,7 +74,8 @@ These still apply in direct-commit mode.
 
 ## Other references
 
-- [Work organization](docs/work-organization.md) and [glossary](GLOSSARY.md): how reports become tasks. The workflow system built on them is postponed until milestone 7 is done.
+- [API conventions](docs/api-conventions.md) and [runbook](docs/runbook.md).
+- [Work organization](docs/work-organization.md) and [glossary](GLOSSARY.md): how reports become tasks. The workflow system built on them (dispatcher, review loop) is not built; it resumes when the maintainer decides.
 - [Definition of done](.agents/references/definition-of-done.md).
-- Third-party skills are in `.agents/skills/`, pinned in `skills-lock.json`. The project owns `skills/design-to-prd`.
+- Third-party skills are in `.agents/skills/`, pinned in `skills-lock.json`. The project owns `skills/design-to-prd`. Their licenses are in `.agents/licenses/`.
 - [Legacy design docs](docs/legacy/README.md): superseded, kept for history.

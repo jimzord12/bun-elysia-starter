@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { treaty } from "@elysia/eden";
-import { type TestUser, signUp } from "../../../tests/helpers/auth";
+import {
+  type TestUser,
+  authRequest,
+  signUp,
+} from "../../../tests/helpers/auth";
 import {
   type TestApp,
   createTestApp,
@@ -356,5 +360,54 @@ describe("authentication and ownership", () => {
     };
     expect(page.items).toHaveLength(2);
     expect(page.nextOffset).toBeNull();
+  });
+});
+
+describe("with the rest of the app", () => {
+  test("deleting an account removes its todos", async () => {
+    await createTodo("Will go with the account");
+    expect(await context.countRows("todos")).toBe(1);
+    const deleted = await authRequest(
+      context.app,
+      "/delete-user",
+      { password: user.password },
+      user.cookie,
+    );
+    expect(deleted.status).toBe(200);
+    expect(await context.countRows("todos")).toBe(0);
+  });
+
+  test("the OpenAPI document describes the todo routes", async () => {
+    const response = await raw("/openapi/json", {}, null);
+    // The openapi feature is removable. Without it there is nothing to check.
+    if (response.status === 404) return;
+    type Operation = {
+      requestBody?: {
+        content: Record<
+          string,
+          { schema: { properties?: Record<string, unknown> } }
+        >;
+      };
+      responses: Record<string, unknown>;
+    };
+    const document = (await response.json()) as {
+      paths: Record<string, Record<string, Operation>>;
+    };
+
+    const create = document.paths["/v1/todos"]?.["post"];
+    expect(
+      Object.keys(
+        create?.requestBody?.content["application/json"]?.schema.properties ??
+          {},
+      ),
+    ).toEqual(["title"]);
+    expect(Object.keys(create?.responses ?? {}).toSorted()).toEqual([
+      "201",
+      "401",
+      "422",
+    ]);
+    expect(
+      Object.keys(document.paths["/v1/todos/{id}"] ?? {}).toSorted(),
+    ).toEqual(["delete", "get", "patch"]);
   });
 });

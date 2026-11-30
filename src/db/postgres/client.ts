@@ -5,6 +5,10 @@ import * as schema from "./schema";
 
 const MIGRATIONS = `${import.meta.dir}/migrations`;
 
+/** False until `bun run db:generate` has produced a first migration, which needs at least one table. */
+const hasMigrations = (): Promise<boolean> =>
+  Bun.file(`${MIGRATIONS}/meta/_journal.json`).exists();
+
 /** Connects to PostgreSQL through Bun's built-in driver. `url` is a postgres:// connection string. */
 export function createPostgresDatabase(url: string) {
   const client = new SQL(url);
@@ -19,6 +23,7 @@ export function createPostgresDatabase(url: string) {
     },
     /** Applies every migration that has not run yet. */
     migrate: async (): Promise<void> => {
+      if (!(await hasMigrations())) return;
       await migrate(db, { migrationsFolder: MIGRATIONS });
     },
     close: async (): Promise<void> => {
@@ -28,4 +33,8 @@ export function createPostgresDatabase(url: string) {
 }
 
 export type PostgresDatabase = ReturnType<typeof createPostgresDatabase>;
+/**
+ * The Drizzle handle a repo implementation takes.
+ * @public
+ */
 export type PostgresDb = PostgresDatabase["db"];

@@ -5,6 +5,10 @@ import * as schema from "./schema";
 
 const MIGRATIONS = `${import.meta.dir}/migrations`;
 
+/** False until `bun run db:generate` has produced a first migration, which needs at least one table. */
+const hasMigrations = (): Promise<boolean> =>
+  Bun.file(`${MIGRATIONS}/meta/_journal.json`).exists();
+
 /** Opens a SQLite database. `path` is a file path, or `:memory:` for a throwaway database. */
 export function createSqliteDatabase(path: string) {
   const client = new SqliteFile(path, { create: true });
@@ -21,6 +25,7 @@ export function createSqliteDatabase(path: string) {
     },
     /** Applies every migration that has not run yet. */
     migrate: async (): Promise<void> => {
+      if (!(await hasMigrations())) return;
       migrate(db, { migrationsFolder: MIGRATIONS });
     },
     close: async (): Promise<void> => {
@@ -30,4 +35,8 @@ export function createSqliteDatabase(path: string) {
 }
 
 export type SqliteDatabase = ReturnType<typeof createSqliteDatabase>;
+/**
+ * The Drizzle handle a repo implementation takes.
+ * @public
+ */
 export type SqliteDb = SqliteDatabase["db"];

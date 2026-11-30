@@ -32,6 +32,14 @@ Git hooks format staged files and lint on commit, check the commit message, and 
 - Commit messages follow Conventional Commits.
 - Record a decision in `docs/adr/` when a choice is hard to reverse, surprising without context, or a real trade-off.
 
+## Notifications
+
+Standing policy for the `pushover-notify` skill, set by the maintainer on 2026-11-30:
+
+- Send `pushover done` when a milestone is complete on `main` with CI passing, even if work continues with the next milestone.
+- Send `pushover escalate` when the maintainer's input, approval or action is needed.
+- Use `--title "bun-elysia-starter"`. Do not notify for individual tasks.
+
 ## Safety checkpoints
 
 These still apply in direct-commit mode.

@@ -20,23 +20,9 @@ jobs:
     strategy:
       fail-fast: false
       # Template-only: a generated project keeps one dialect. The "choose the
-      # database" recipe removes the matrix, and the service if SQLite is kept.
+      # database" recipe removes the matrix, and the compose step if SQLite is kept.
       matrix:
         dialect: [sqlite, postgres]
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: app_test
-        ports:
-          - 54320:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d app_test"
-          --health-interval 2s
-          --health-timeout 3s
-          --health-retries 15
     env:
       DB_DIALECT: ${{ matrix.dialect }}
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:54320/app_test
@@ -46,5 +32,76 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # Starts the same database developers use locally, which also proves compose.yaml works.
+      - if: matrix.dialect == 'postgres'
+        run: docker compose up -d --wait
       - run: bun run verify
       - run: bun run knip
+
+  container:
+    name: container
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RUN_ENV: >-
+        -e BETTER_AUTH_SECRET=ci-only-secret-0123456789abcdef0123456789
+        -e DB_DIALECT=sqlite
+        -e DATABASE_URL=/data/app.sqlite
+        -e APP_URL=http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t app:ci .
+      - name: Apply migrations
+        run: docker run --rm -v appdata:/data $RUN_ENV app:ci bun scripts/migrate.ts
+      - name: Start the container
+        run: docker run -d --name app -p 3000:3000 -v appdata:/data $RUN_ENV app:ci
+      - name: Wait for the healthcheck
+        run: |
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' app)
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
+      - name: The database answers
+        run: curl -fsS http://localhost:3000/ready
+      - name: Sign up and create a todo
+        run: |
+          curl -fsS -c cookies.txt -H 'content-type: application/json' -H 'origin: http://localhost:3000' \
+            -d '{"name":"CI","email":"ci@example.test","password":"ci-password-123456"}' \
+            http://localhost:3000/api/auth/sign-up/email > /dev/null
+          curl -fsS -b cookies.txt -H 'content-type: application/json' \
+            -d '{"title":"Created inside the container"}' http://localhost:3000/v1/todos | grep -q '"completed":false'
+      - name: Runs as a non-root user
+        run: test "$(docker exec app id -u)" != "0"
+      - name: Stops cleanly on SIGTERM
+        run: |
+          docker stop --time 15 app
+          docker logs app | tail -5
+          test "$(docker inspect -f '{{.State.ExitCode}}' app)" = "0"
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  audit:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # Fails on high and critical advisories. Lower ones are reviewed in docs/libraries.md.
+      - run: bun audit --audit-level=high

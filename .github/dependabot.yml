@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    # Matches minimumReleaseAge in bunfig.toml, so update PRs can install.
+    cooldown:
+      default-days: 3
+    groups:
+      # Elysia 2 packages are pinned exactly and move together.
+      elysia:
+        patterns: ["elysia", "@elysia/*"]
+      better-auth:
+        patterns: ["better-auth", "@better-auth/*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3

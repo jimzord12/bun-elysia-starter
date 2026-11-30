@@ -1,10 +1,10 @@
 ---
 id: TASK-25
 title: Add the Dockerfile
-status: Ready
+status: In Progress
 assignee: []
 created_date: '2026-11-30T19:17:31Z'
-updated_date: '2026-11-30T19:57:11Z'
+updated_date: '2026-11-30T19:58:09Z'
 labels: []
 milestone: m-6
 dependencies:

@@ -1,0 +1,10 @@
+# Everything is excluded, then the few things the image needs are allowed back in.
+*
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!src
+!scripts/migrate.ts
+**/*.test.ts
+**/*.contract.ts

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Lint with oxlint until `bun lint` ships in a stable Bun

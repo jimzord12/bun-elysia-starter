@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Leave the OpenTelemetry feature out until its plugin updates

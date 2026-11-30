@@ -78,7 +78,9 @@ Run on Bun 1.4.5 in a scratch project, not committed:
 
 Verified later, in milestone 4: better-auth 1.7.28 on Elysia 2 with both dialects (sign-up, sign-in, sign-out, session lookup, account deletion), and its CLI (`bunx auth@1.7.28 generate`) producing Drizzle table definitions for SQLite and PostgreSQL.
 
-Not run yet: a bundled build, the container.
+Verified in milestone 6, in CI: the container image (build, migrations, healthcheck, a sign-up and a todo over HTTP, non-root user, exit code 0 on SIGTERM) and `compose.yaml` (the PostgreSQL job starts its database with `docker compose up -d --wait`).
+
+Not run: a bundled build. The container runs the source directly (ADR 0011).
 
 ## Audit on 2026-11-30
 

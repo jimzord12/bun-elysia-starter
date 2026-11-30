@@ -1,10 +1,10 @@
 ---
 id: TASK-29
 title: Add the feature manifest and its test
-status: To Do
+status: Ready
 assignee: []
 created_date: '2026-11-30T19:17:31Z'
-updated_date: '2026-11-30T19:19:46Z'
+updated_date: '2026-11-30T20:07:51Z'
 labels: []
 milestone: m-7
 dependencies:

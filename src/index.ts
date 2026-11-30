@@ -1,5 +1,6 @@
 import { createApp } from "@/app";
 import { EnvError, loadEnv } from "@/config/env";
+import { createDatabase } from "@/db";
 import { createLogger } from "@/lib/logger";
 import { createShutdown } from "@/lib/shutdown";
 
@@ -16,7 +17,8 @@ function start(): void {
   }
 
   const logger = createLogger({ level: env.LOG_LEVEL });
-  const app = createApp({ env, logger });
+  const database = createDatabase(env);
+  const app = createApp({ env, logger, database });
   app.listen(env.PORT);
   logger.info(
     { port: app.server?.port, env: env.NODE_ENV },
@@ -27,7 +29,7 @@ function start(): void {
     stopServer: async () => {
       await app.stop();
     },
-    closeResources: async () => {},
+    closeResources: database.close,
     timeoutMs: env.SHUTDOWN_TIMEOUT_MS,
     logger,
   });

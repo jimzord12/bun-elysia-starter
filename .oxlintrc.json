@@ -77,7 +77,8 @@
     {
       "files": ["**/*.test.ts", "tests/**"],
       "rules": {
-        "no-restricted-properties": "off"
+        "no-restricted-properties": "off",
+        "typescript/no-unsafe-type-assertion": "off"
       }
     }
   ],

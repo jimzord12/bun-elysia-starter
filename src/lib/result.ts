@@ -15,3 +15,8 @@ export const ok = <T>(value: T): { readonly ok: true; readonly value: T } => ({
 export const err = <E>(
   error: E,
 ): { readonly ok: false; readonly error: E } => ({ ok: false, error });
+
+/** Put in the default branch of a switch over a union. Fails type checking when a member is not handled. */
+export function assertNever(value: never): never {
+  throw new Error(`Unhandled case: ${JSON.stringify(value)}`);
+}

@@ -14,7 +14,7 @@ const postJson = (path: string, body: string): Request =>
 
 describe("request ID", () => {
   test("is generated, returned in the response and written to the request log", async () => {
-    const { app, logs } = createTestApp();
+    const { app, logs } = await createTestApp();
     const response = await app.handle(get("/health"));
     const requestId = response.headers.get("x-request-id");
     expect(requestId).toMatch(/^[\w-]{8,}$/);
@@ -30,7 +30,7 @@ describe("request ID", () => {
   });
 
   test("is reused when the caller sends a well-formed one", async () => {
-    const { app } = createTestApp();
+    const { app } = await createTestApp();
     const response = await app.handle(
       get("/health", { "x-request-id": "trace-12345678" }),
     );
@@ -38,7 +38,7 @@ describe("request ID", () => {
   });
 
   test("is replaced when the caller sends a malformed one", async () => {
-    const { app } = createTestApp();
+    const { app } = await createTestApp();
     const response = await app.handle(
       get("/health", { "x-request-id": "bad id with spaces" }),
     );
@@ -48,7 +48,7 @@ describe("request ID", () => {
 
 describe("error responses", () => {
   test("an unknown route returns problem details with the request ID", async () => {
-    const { app } = createTestApp();
+    const { app } = await createTestApp();
     const response = await app.handle(get("/nope"));
     expect(response.status).toBe(404);
     expect(response.headers.get("content-type")).toContain(
@@ -65,7 +65,7 @@ describe("error responses", () => {
   });
 
   test("a body that fails validation returns 422 with the failing fields", async () => {
-    const { app } = createTestApp();
+    const { app } = await createTestApp();
     app.post(
       "/echo",
       { body: z.object({ title: z.string().min(1) }) },
@@ -85,7 +85,7 @@ describe("error responses", () => {
   });
 
   test("a malformed JSON body returns 400", async () => {
-    const { app } = createTestApp();
+    const { app } = await createTestApp();
     app.post(
       "/echo",
       { body: z.object({ title: z.string() }) },
@@ -100,7 +100,7 @@ describe("error responses", () => {
   });
 
   test("an unexpected error returns 500 without leaking the message, and is logged", async () => {
-    const { app, logs } = createTestApp();
+    const { app, logs } = await createTestApp();
     app.get("/boom", () => {
       throw new Error("connection string postgres://user:hunter2@db");
     });
@@ -122,7 +122,9 @@ describe("error responses", () => {
 
 describe("CORS", () => {
   test("allows a listed origin and ignores an unlisted one", async () => {
-    const { app } = createTestApp({ CORS_ORIGINS: "https://app.example" });
+    const { app } = await createTestApp({
+      env: { CORS_ORIGINS: "https://app.example" },
+    });
     const allowed = await app.handle(
       get("/health", { origin: "https://app.example" }),
     );

@@ -10,7 +10,15 @@ type Running = {
 
 async function startServer(env: Record<string, string>): Promise<Running> {
   const child = Bun.spawn(["bun", entry], {
-    env: { ...Bun.env, NODE_ENV: "test", PORT: "0", LOG_LEVEL: "info", ...env },
+    env: {
+      ...Bun.env,
+      NODE_ENV: "test",
+      PORT: "0",
+      LOG_LEVEL: "info",
+      DB_DIALECT: "sqlite",
+      DATABASE_URL: ":memory:",
+      ...env,
+    },
     stdout: "pipe",
     stderr: "pipe",
   });

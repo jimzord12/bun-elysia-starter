@@ -1,10 +1,10 @@
 ---
 id: TASK-19
 title: Add the better-auth feature for both dialects
-status: To Do
+status: Ready
 assignee: []
 created_date: '2026-11-30T19:17:30Z'
-updated_date: '2026-11-30T19:19:45Z'
+updated_date: '2026-11-30T19:41:17Z'
 labels: []
 milestone: m-4
 dependencies:

@@ -1,21 +1,23 @@
+import { z } from "zod";
+
 /**
  * The one error shape this API returns: RFC 9457 problem details, plus the
  * request ID so a client report can be matched to the logs.
  */
-export type FieldIssue = {
-  readonly path: string;
-  readonly message: string;
-};
+const fieldIssue = z.object({ path: z.string(), message: z.string() });
+export type FieldIssue = z.infer<typeof fieldIssue>;
 
-type Problem = {
-  readonly type: string;
-  readonly title: string;
-  readonly status: number;
-  readonly detail?: string;
-  readonly instance: string;
-  readonly requestId: string;
-  readonly errors?: readonly FieldIssue[];
-};
+/** Use as the schema of every error status a route declares. */
+export const problemDto = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  detail: z.string().optional(),
+  instance: z.string(),
+  requestId: z.string(),
+  errors: z.array(fieldIssue).optional(),
+});
+export type Problem = z.infer<typeof problemDto>;
 
 export type ProblemInput = {
   status: number;
@@ -26,9 +28,10 @@ export type ProblemInput = {
   errors?: readonly FieldIssue[];
 };
 
-const PROBLEM_CONTENT_TYPE = "application/problem+json";
+export const PROBLEM_CONTENT_TYPE = "application/problem+json";
 
-function toProblem(
+/** Builds the body for an error a route returns with `status(code, toProblem(...))`. */
+export function toProblem(
   input: ProblemInput,
   request: Request,
   requestId: string,
@@ -40,10 +43,11 @@ function toProblem(
     ...(input.detail === undefined ? {} : { detail: input.detail }),
     instance: new URL(request.url).pathname,
     requestId,
-    ...(input.errors === undefined ? {} : { errors: input.errors }),
+    ...(input.errors === undefined ? {} : { errors: [...input.errors] }),
   };
 }
 
+/** A complete error response, for the global error handler where no route schema applies. */
 export function problemResponse(
   input: ProblemInput,
   request: Request,
@@ -56,4 +60,23 @@ export function problemResponse(
       "x-request-id": requestId,
     },
   });
+}
+
+/** A validation failure found by a route's own checks, in the same shape the framework's validation produces. */
+export function validationProblem(
+  errors: readonly FieldIssue[],
+  request: Request,
+  requestId: string,
+): Problem {
+  return toProblem(
+    {
+      status: 422,
+      code: "validation",
+      title: "Validation failed",
+      detail: "The request did not match the expected shape.",
+      errors,
+    },
+    request,
+    requestId,
+  );
 }

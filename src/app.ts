@@ -7,14 +7,22 @@ import {
   ValidationError,
 } from "elysia";
 import type { Env } from "@/config/env";
-import { type FieldIssue, problemResponse } from "@/lib/errors";
+import type { Database } from "@/db";
+import {
+  type FieldIssue,
+  PROBLEM_CONTENT_TYPE,
+  problemResponse,
+  validationProblem,
+} from "@/lib/errors";
 import type { Logger } from "@/lib/logger";
 import { contextOf, requestContext } from "@/lib/request-context";
 import { healthRoutes } from "@/modules/health";
+import { todosModule } from "@/modules/todos";
 
 export type AppDeps = {
   env: Env;
   logger: Logger;
+  database: Database;
 };
 
 function validationIssues(error: ValidationError): FieldIssue[] {
@@ -40,7 +48,7 @@ function validationIssues(error: ValidationError): FieldIssue[] {
  * Builds the application. This is the only place where features and modules
  * are attached, and it binds no port, so tests can call it directly.
  */
-export function createApp({ env, logger }: AppDeps) {
+export function createApp({ env, logger, database }: AppDeps) {
   return new Elysia({ serve: { maxRequestBodySize: env.BODY_LIMIT_BYTES } })
     .use(requestContext(logger))
     .use(
@@ -51,16 +59,15 @@ export function createApp({ env, logger }: AppDeps) {
 
       // A response that fails its own schema is our bug, so it falls through to 500.
       if (error instanceof ValidationError && error.status === 422) {
-        return problemResponse(
+        return Response.json(
+          validationProblem(validationIssues(error), request, requestId),
           {
             status: 422,
-            code: "validation",
-            title: "Validation failed",
-            detail: "The request did not match the expected shape.",
-            errors: validationIssues(error),
+            headers: {
+              "content-type": PROBLEM_CONTENT_TYPE,
+              "x-request-id": requestId,
+            },
           },
-          request,
-          requestId,
         );
       }
       if (error instanceof NotFound) {
@@ -113,7 +120,8 @@ export function createApp({ env, logger }: AppDeps) {
         requestId,
       );
     })
-    .use(healthRoutes());
+    .use(healthRoutes({ pingDatabase: database.ping }))
+    .use(todosModule({ database }));
 }
 
 export type App = ReturnType<typeof createApp>;

@@ -1,10 +1,10 @@
 ---
 id: TASK-18
 title: Add the readiness endpoint and seed script
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-30T19:17:29Z'
-updated_date: '2026-11-30T19:19:45Z'
+updated_date: '2026-11-30T19:41:17Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -21,13 +21,19 @@ GET /ready and scripts/seed.ts.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 /ready reports failure when the database is unreachable
-- [ ] #2 Seeding works for the active dialect
+- [x] #1 /ready reports failure when the database is unreachable
+- [x] #2 Seeding works for the active dialect
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 bun run verify passes
-- [ ] #2 Task record is current and docs/backlog/graph.md is regenerated
-- [ ] #3 Discoveries outside this task's scope are captured as drafts
+- [x] #1 bun run verify passes
+- [x] #2 Task record is current and docs/backlog/graph.md is regenerated
+- [x] #3 Discoveries outside this task's scope are captured as drafts
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+GET /ready returns 200 when the database answers and 503 problem details when it does not (tested with a failing ping). scripts/seed.ts ran on both dialects and refuses to run in production.
+<!-- SECTION:FINAL_SUMMARY:END -->

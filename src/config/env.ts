@@ -14,6 +14,10 @@ export const envSchema = z.object({
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
+  /** Which database the template runs on. A generated project keeps one and drops this variable. */
+  DB_DIALECT: z.enum(["sqlite", "postgres"]).default("sqlite"),
+  /** A postgres:// connection string, or for SQLite a file path or `:memory:`. */
+  DATABASE_URL: z.string().min(1).default("./local.sqlite"),
   /** Comma-separated list of origins allowed to call the API from a browser. Empty allows none. */
   CORS_ORIGINS: z.string().default("").transform(csv),
   /** Largest accepted request body, in bytes. */

@@ -31,6 +31,11 @@ export function contextOf(request: Request, logger: Logger): RequestContext {
   return context;
 }
 
+/** The ID of a request that has already passed through the request context. */
+export function requestIdOf(request: Request): string {
+  return contexts.get(request)?.requestId ?? "unknown";
+}
+
 /**
  * Gives every request an ID and a logger that carries it, returns the ID in
  * the response, and writes one log line when the request finishes.

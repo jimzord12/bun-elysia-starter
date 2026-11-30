@@ -15,6 +15,9 @@ A GitHub template for TypeScript web backends on Bun and Elysia 2. Status: see `
 | ------------------------ | ---------------------------------------------------------------------------- |
 | `bun run dev`            | Run the server with reload and readable logs                                 |
 | `bun run start`          | Run the server as in production                                              |
+| `bun run db:generate`    | Generate migration files for both dialects after a schema change             |
+| `bun run db:migrate`     | Apply pending migrations to the database in `DATABASE_URL`                   |
+| `bun run db:seed`        | Add demo todos to a local database                                           |
 | `bun run verify`         | Lint, format check, type check, backlog check, tests. The definition of done |
 | `bun run fmt`            | Format the project                                                           |
 | `bun run lint`           | oxlint with type-aware rules                                                 |
@@ -54,6 +57,9 @@ These still apply in direct-commit mode.
 - Elysia 2 plugins come from the `@elysia/` scope, never `@elysiajs/`.
 - Elysia 2 lifecycle hooks take the scope as the first argument: `.onError("global", fn)`, `.derive("global", fn)`.
 - The Elysia 2 error handler has no `code` in its context. Match on the error classes exported by `elysia` (`ValidationError`, `NotFound`, `ParseError`).
+- A route returns an expected error with `status(404, toProblem(...))` and declares that status in its `response` schema. A handler cannot return a mix of a plain object and a `Response`.
+- The Eden client turns ISO date strings in responses into `Date` objects. Assert on dates through `app.handle` and the raw JSON.
+- Tests run on SQLite by default. `DB_DIALECT=postgres bun test` runs them on PostgreSQL (start it with `docker compose up -d --wait`).
 - Pre-release packages are pinned to exact versions.
 - Inside package scripts and hooks, call `bun fmt --no-script` and `bun check --no-script`. Without the flag Bun runs the package script of the same name.
 - Do not add a dependency that is not in the build spec without an ADR and the maintainer's approval.

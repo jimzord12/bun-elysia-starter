@@ -1,10 +1,10 @@
 ---
 id: TASK-9
 title: Add validated env config
-status: To Do
+status: Ready
 assignee: []
 created_date: '2026-11-30T19:17:28Z'
-updated_date: '2026-11-30T19:19:44Z'
+updated_date: '2026-11-30T19:24:20Z'
 labels: []
 milestone: m-2
 dependencies:

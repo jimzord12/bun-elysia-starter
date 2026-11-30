@@ -1,10 +1,10 @@
 ---
 id: TASK-7
 title: Add minimal CI
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-30T19:17:28Z'
-updated_date: '2026-11-30T19:19:43Z'
+updated_date: '2026-11-30T19:24:20Z'
 labels: []
 milestone: m-1
 dependencies:
@@ -21,12 +21,18 @@ GitHub Actions workflow that installs with a frozen lockfile and runs verify on 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 CI is green on main
+- [x] #1 CI is green on main
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 bun run verify passes
-- [ ] #2 Task record is current and docs/backlog/graph.md is regenerated
-- [ ] #3 Discoveries outside this task's scope are captured as drafts
+- [x] #1 bun run verify passes
+- [x] #2 Task record is current and docs/backlog/graph.md is regenerated
+- [x] #3 Discoveries outside this task's scope are captured as drafts
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Added .github/workflows/ci.yml: checkout, Bun from the packageManager field, frozen install, verify, knip. The first run on main passed: https://github.com/jimzord12/bun-elysia-starter/actions/runs/46494684968
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -75,7 +75,9 @@ Run on Bun 1.4.5 in a scratch project, not committed:
 | oxlint `--type-aware` on TypeScript 7             | Reports a floating promise; canary `bun lint` reports the same one                 |
 | Install with `minimumReleaseAge = 259200`         | Resolves the versions listed above                                                 |
 
-Not run yet: better-auth at runtime, any rate-limit plugin, a bundled build, the container.
+Verified later, in milestone 4: better-auth 1.7.28 on Elysia 2 with both dialects (sign-up, sign-in, sign-out, session lookup, account deletion), and its CLI (`bunx auth@1.7.28 generate`) producing Drizzle table definitions for SQLite and PostgreSQL.
+
+Not run yet: any rate-limit plugin, a bundled build, the container.
 
 ## Audit on 2026-11-30
 

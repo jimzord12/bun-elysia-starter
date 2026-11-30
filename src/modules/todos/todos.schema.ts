@@ -83,7 +83,7 @@ const listQuery = z.object({
  */
 export function parseTodoListQuery(
   url: URL,
-): Result<TodoListQuery, FieldIssue[]> {
+): Result<Omit<TodoListQuery, "userId">, FieldIssue[]> {
   const parsed = listQuery.safeParse({
     limit: url.searchParams.getAll("limit"),
     offset: url.searchParams.getAll("offset"),

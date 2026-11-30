@@ -6,7 +6,7 @@ const csv = (value: string): string[] =>
     .map((item) => item.trim())
     .filter((item) => item !== "");
 
-export const envSchema = z.object({
+const baseSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
@@ -18,6 +18,10 @@ export const envSchema = z.object({
   DB_DIALECT: z.enum(["sqlite", "postgres"]).default("sqlite"),
   /** A postgres:// connection string, or for SQLite a file path or `:memory:`. */
   DATABASE_URL: z.string().min(1).default("./local.sqlite"),
+  /** The public URL of this API, used by auth for cookies and redirects. */
+  APP_URL: z.url().default("http://localhost:3000"),
+  /** Signs session cookies. Generate one with `bunx auth secret`. Required in production. */
+  BETTER_AUTH_SECRET: z.string().min(32).optional(),
   /** Comma-separated list of origins allowed to call the API from a browser. Empty allows none. */
   CORS_ORIGINS: z.string().default("").transform(csv),
   /** Largest accepted request body, in bytes. */
@@ -25,6 +29,26 @@ export const envSchema = z.object({
   /** How long shutdown waits for in-flight requests, in milliseconds. */
   SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
 });
+
+/** Used only when NODE_ENV is not production, so local runs and tests need no setup. */
+const DEVELOPMENT_SECRET = "development-only-secret-do-not-use-in-production";
+
+const envSchema = baseSchema
+  .refine(
+    (env) =>
+      env.NODE_ENV !== "production" || env.BETTER_AUTH_SECRET !== undefined,
+    {
+      path: ["BETTER_AUTH_SECRET"],
+      message: "Required when NODE_ENV is production.",
+    },
+  )
+  .transform((env) => ({
+    ...env,
+    BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET ?? DEVELOPMENT_SECRET,
+  }));
+
+/** The names of every environment variable the app reads. */
+export const envKeys = Object.keys(baseSchema.shape);
 
 export type Env = z.infer<typeof envSchema>;
 

@@ -11,20 +11,21 @@ A GitHub template for TypeScript web backends on Bun and Elysia 2. Status: see `
 
 ## Commands
 
-| Command                  | What it does                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `bun run dev`            | Run the server with reload and readable logs                                 |
-| `bun run start`          | Run the server as in production                                              |
-| `bun run db:generate`    | Generate migration files for both dialects after a schema change             |
-| `bun run db:migrate`     | Apply pending migrations to the database in `DATABASE_URL`                   |
-| `bun run db:seed`        | Add demo todos to a local database                                           |
-| `bun run verify`         | Lint, format check, type check, backlog check, tests. The definition of done |
-| `bun run fmt`            | Format the project                                                           |
-| `bun run lint`           | oxlint with type-aware rules                                                 |
-| `bun run check`          | Type check with `bun check`                                                  |
-| `bun run knip`           | Find unused files, exports and dependencies                                  |
-| `bun run backlog <args>` | The pinned Backlog.md command                                                |
-| `bun run backlog:graph`  | Regenerate `docs/backlog/graph.md` after any task change                     |
+| Command                  | What it does                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `bun run dev`            | Run the server with reload and readable logs                                        |
+| `bun run start`          | Run the server as in production                                                     |
+| `bun run auth:generate`  | Regenerate the auth table definitions after changing `src/features/auth/options.ts` |
+| `bun run db:generate`    | Generate migration files for both dialects after a schema change                    |
+| `bun run db:migrate`     | Apply pending migrations to the database in `DATABASE_URL`                          |
+| `bun run db:seed`        | Add demo todos to a local database                                                  |
+| `bun run verify`         | Lint, format check, type check, backlog check, tests. The definition of done        |
+| `bun run fmt`            | Format the project                                                                  |
+| `bun run lint`           | oxlint with type-aware rules                                                        |
+| `bun run check`          | Type check with `bun check`                                                         |
+| `bun run knip`           | Find unused files, exports and dependencies                                         |
+| `bun run backlog <args>` | The pinned Backlog.md command                                                       |
+| `bun run backlog:graph`  | Regenerate `docs/backlog/graph.md` after any task change                            |
 
 Git hooks format staged files and lint on commit, check the commit message, and run `verify` on push.
 
@@ -57,6 +58,9 @@ These still apply in direct-commit mode.
 - Elysia 2 plugins come from the `@elysia/` scope, never `@elysiajs/`.
 - Elysia 2 lifecycle hooks take the scope as the first argument: `.onError("global", fn)`, `.derive("global", fn)`.
 - The Elysia 2 error handler has no `code` in its context. Match on the error classes exported by `elysia` (`ValidationError`, `NotFound`, `ParseError`).
+- Elysia 2 has no `resolve`. `derive` takes its place and runs after validation. Anything that must run before validation, such as an auth check, goes in `onTransform`.
+- `src/db/*/auth-schema.ts` is generated. Change `src/features/auth/options.ts`, then run `auth:generate` and `db:generate`.
+- Read a generated SQLite migration before committing it. SQLite cannot add a NOT NULL or foreign-key column to an existing table, and drizzle-kit can emit a statement that fails.
 - A route returns an expected error with `status(404, toProblem(...))` and declares that status in its `response` schema. A handler cannot return a mix of a plain object and a `Response`.
 - The Eden client turns ISO date strings in responses into `Date` objects. Assert on dates through `app.handle` and the raw JSON.
 - Tests run on SQLite by default. `DB_DIALECT=postgres bun test` runs them on PostgreSQL (start it with `docker compose up -d --wait`).

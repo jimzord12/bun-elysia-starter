@@ -80,3 +80,15 @@ export function validationProblem(
     requestId,
   );
 }
+
+/**
+ * Thrown by a guard when a route needs a signed-in user and there is none.
+ * The global error handler turns it into a 401 problem response.
+ */
+export class UnauthenticatedError extends Error {
+  override readonly name = "UnauthenticatedError";
+
+  constructor() {
+    super("Authentication required");
+  }
+}

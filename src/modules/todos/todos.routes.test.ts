@@ -1,29 +1,54 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { treaty } from "@elysia/eden";
+import { type TestUser, signUp } from "../../../tests/helpers/auth";
 import {
   type TestApp,
   createTestApp,
 } from "../../../tests/helpers/create-test-app";
 
 let context: TestApp;
+let user: TestUser;
 let api: ReturnType<typeof treaty<TestApp["app"]>>;
 
 beforeEach(async () => {
   context = await createTestApp();
-  api = treaty(context.app);
+  user = await signUp(context.app);
+  api = treaty(context.app, { headers: { cookie: user.cookie } });
 });
 afterEach(async () => {
   await context.close();
 });
 
-const raw = (path: string, init?: RequestInit): Promise<Response> =>
-  context.app.handle(new Request(`http://localhost${path}`, init));
+/** A raw request as the signed-in user, or as `as` when given, or anonymous when `as` is null. */
+const raw = (
+  path: string,
+  init: RequestInit = {},
+  as: TestUser | null = user,
+): Promise<Response> =>
+  context.app.handle(
+    new Request(`http://localhost:3000${path}`, {
+      ...init,
+      headers: {
+        ...(init.headers as Record<string, string> | undefined),
+        ...(as === null ? {} : { cookie: as.cookie }),
+      },
+    }),
+  );
 
-async function createTodo(title: string): Promise<string> {
-  const { data, status } = await api.v1.todos.post({ title });
-  if (status !== 201 || data === null)
-    throw new Error(`could not create todo: ${status}`);
-  return data.id;
+async function createTodo(title: string, as: TestUser = user): Promise<string> {
+  const response = await raw(
+    "/v1/todos",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ title }),
+    },
+    as,
+  );
+  if (response.status !== 201)
+    throw new Error(`could not create todo: ${response.status}`);
+  const body = (await response.json()) as { id: string };
+  return body.id;
 }
 
 describe("POST /v1/todos", () => {
@@ -245,5 +270,91 @@ describe("GET /v1/todos", () => {
       items: [],
       nextOffset: null,
     });
+  });
+});
+
+describe("authentication and ownership", () => {
+  test.each([
+    ["POST /v1/todos", "/v1/todos", "POST"],
+    ["GET /v1/todos", "/v1/todos", "GET"],
+    ["GET /v1/todos/:id", `/v1/todos/${Bun.randomUUIDv7()}`, "GET"],
+    ["PATCH /v1/todos/:id", `/v1/todos/${Bun.randomUUIDv7()}`, "PATCH"],
+    ["DELETE /v1/todos/:id", `/v1/todos/${Bun.randomUUIDv7()}`, "DELETE"],
+  ])("%s returns 401 without a session", async (_name, path, method) => {
+    const response = await raw(
+      path,
+      {
+        method,
+        headers: { "content-type": "application/json" },
+        body: method === "GET" || method === "DELETE" ? null : "{}",
+      },
+      null,
+    );
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({
+      type: "about:blank#unauthenticated",
+    });
+  });
+
+  test("a second user gets 404 for someone else's todo, and the row is unchanged", async () => {
+    const id = await createTodo("Mine");
+    const other = await signUp(context.app);
+
+    expect((await raw(`/v1/todos/${id}`, {}, other)).status).toBe(404);
+    const patch = await raw(
+      `/v1/todos/${id}`,
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ title: "Stolen" }),
+      },
+      other,
+    );
+    expect(patch.status).toBe(404);
+    expect(
+      (await raw(`/v1/todos/${id}`, { method: "DELETE" }, other)).status,
+    ).toBe(404);
+
+    const mine = await raw(`/v1/todos/${id}`);
+    expect(mine.status).toBe(200);
+    expect(await mine.json()).toMatchObject({
+      id,
+      title: "Mine",
+      completed: false,
+    });
+  });
+
+  test("the list shows only the signed-in user's todos, across pages and filters", async () => {
+    const other = await signUp(context.app);
+    for (let index = 0; index < 3; index += 1) {
+      await createTodo(`mine ${index}`);
+      await createTodo(`theirs ${index}`, other);
+    }
+    const response = await raw("/v1/todos?limit=2");
+    const page = (await response.json()) as {
+      items: { title: string }[];
+      nextOffset: number | null;
+    };
+    expect(page.items.map((todo) => todo.title)).toEqual(["mine 0", "mine 1"]);
+    expect(page.nextOffset).toBe(2);
+
+    const last = (await (
+      await raw("/v1/todos?limit=2&offset=2")
+    ).json()) as typeof page;
+    expect(last.items.map((todo) => todo.title)).toEqual(["mine 2"]);
+    expect(last.nextOffset).toBeNull();
+  });
+
+  test("on an exact-size final page, later rows owned by someone else do not add a page", async () => {
+    await createTodo("a");
+    await createTodo("b");
+    const other = await signUp(context.app);
+    await createTodo("later, but theirs", other);
+    const page = (await (await raw("/v1/todos?limit=2")).json()) as {
+      items: unknown[];
+      nextOffset: number | null;
+    };
+    expect(page.items).toHaveLength(2);
+    expect(page.nextOffset).toBeNull();
   });
 });

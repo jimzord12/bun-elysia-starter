@@ -1,10 +1,10 @@
 ---
 id: TASK-24
 title: Add the security-headers feature
-status: To Do
+status: Ready
 assignee: []
 created_date: '2026-11-30T19:17:30Z'
-updated_date: '2026-11-30T19:19:46Z'
+updated_date: '2026-11-30T19:50:52Z'
 labels: []
 milestone: m-5
 dependencies:

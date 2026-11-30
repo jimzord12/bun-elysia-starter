@@ -18,6 +18,7 @@
     "backlog:graph": "bun scripts/check-backlog.ts --write",
     "verify": "bun run lint && bun run fmt:check && bun run check && bun run backlog:check && bun test",
     "prepare": "husky",
+    "auth:generate": "bunx auth@1.7.28 generate --config src/features/auth/auth.cli.ts --adapter drizzle --dialect sqlite --output src/db/sqlite/auth-schema.ts -y && bunx auth@1.7.28 generate --config src/features/auth/auth.cli.ts --adapter drizzle --dialect postgresql --output src/db/postgres/auth-schema.ts -y",
     "db:generate": "drizzle-kit generate --config drizzle.sqlite.config.ts && drizzle-kit generate --config drizzle.postgres.config.ts",
     "db:migrate": "bun scripts/migrate.ts",
     "db:seed": "bun scripts/seed.ts"
@@ -36,7 +37,9 @@
     "typescript": "7.0.2"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.28",
     "@elysia/cors": "2.0.0-rc.1",
+    "better-auth": "1.7.28",
     "drizzle-orm": "0.45.4",
     "elysia": "2.0.0-rc.6",
     "exact-mirror": "1.2.8",

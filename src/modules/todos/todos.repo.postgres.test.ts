@@ -1,4 +1,5 @@
 import { test } from "bun:test";
+import { user } from "@/db/postgres/auth-schema";
 import {
   createTestDatabase,
   testDialect,
@@ -13,6 +14,13 @@ if (testDialect === "postgres") {
       throw new Error("expected the PostgreSQL test database");
     return {
       repo: createPostgresTodosRepo(database.db),
+      createUser: async () => {
+        const id = Bun.randomUUIDv7();
+        await database.db
+          .insert(user)
+          .values({ id, name: "Test user", email: `${id}@example.test` });
+        return id;
+      },
       close: database.close,
     };
   });

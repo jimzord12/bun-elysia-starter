@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { type App, createApp } from "@/app";
 import { type Env, parseEnv } from "@/config/env";
 import type { Database } from "@/db";
@@ -10,6 +11,8 @@ export type TestApp = {
   database: Database;
   /** Every log line written while the app handled requests, parsed from JSON. */
   logs: Record<string, unknown>[];
+  /** How many rows a table holds, for asserting on what the database really contains. */
+  countRows: (table: string) => Promise<number>;
   /** Closes the database. Call it in afterEach. */
   close: () => Promise<void>;
 };
@@ -37,11 +40,27 @@ export async function createTestApp(
       },
     },
   });
+
+  const countRows = async (table: string): Promise<number> => {
+    const query = sql`select count(*) as count from ${sql.identifier(table)}`;
+    const rows: unknown[] =
+      database.dialect === "postgres"
+        ? [...(await database.db.execute(query))]
+        : database.db.all(query);
+    const first = rows[0];
+    return Number(
+      typeof first === "object" && first !== null
+        ? Reflect.get(first, "count")
+        : 0,
+    );
+  };
+
   return {
     app: createApp({ env, logger, database }),
     env,
     database,
     logs,
+    countRows,
     close: database.close,
   };
 }

@@ -8,11 +8,13 @@ import {
 } from "elysia";
 import type { Env } from "@/config/env";
 import type { Database } from "@/db";
+import { authFeature } from "@/features/auth";
 import {
   type FieldIssue,
   PROBLEM_CONTENT_TYPE,
   problemResponse,
   validationProblem,
+  UnauthenticatedError,
 } from "@/lib/errors";
 import type { Logger } from "@/lib/logger";
 import { contextOf, requestContext } from "@/lib/request-context";
@@ -49,6 +51,8 @@ function validationIssues(error: ValidationError): FieldIssue[] {
  * are attached, and it binds no port, so tests can call it directly.
  */
 export function createApp({ env, logger, database }: AppDeps) {
+  const auth = authFeature({ database, env, logger });
+
   return new Elysia({ serve: { maxRequestBodySize: env.BODY_LIMIT_BYTES } })
     .use(requestContext(logger))
     .use(
@@ -68,6 +72,17 @@ export function createApp({ env, logger, database }: AppDeps) {
               "x-request-id": requestId,
             },
           },
+        );
+      }
+      if (error instanceof UnauthenticatedError) {
+        return problemResponse(
+          {
+            status: 401,
+            code: "unauthenticated",
+            title: "Authentication required",
+          },
+          request,
+          requestId,
         );
       }
       if (error instanceof NotFound) {
@@ -121,7 +136,8 @@ export function createApp({ env, logger, database }: AppDeps) {
       );
     })
     .use(healthRoutes({ pingDatabase: database.ping }))
-    .use(todosModule({ database }));
+    .use(auth.routes)
+    .use(todosModule({ database, guard: auth.guard }));
 }
 
 export type App = ReturnType<typeof createApp>;

@@ -9,6 +9,8 @@ skills-lock.json
 backlog/
 
 # Generated
+src/db/*/auth-schema.ts
+src/db/*/migrations/
 docs/backlog/graph.md
 bun.lock
 

@@ -3,12 +3,17 @@ import type { PostgresDb } from "@/db/postgres/client";
 import { todos } from "@/db/postgres/schema";
 import type { Todo, TodoPatch, TodosRepo } from "./todos.repo";
 
+/** Matches one todo only when it belongs to the given user. */
+const owned = (userId: string, id: string) =>
+  and(eq(todos.userId, userId), eq(todos.id, id));
+
 export function createPostgresTodosRepo(db: PostgresDb): TodosRepo {
   return {
-    async create({ title }) {
+    async create({ userId, title }) {
       const now = new Date();
       const todo: Todo = {
         id: Bun.randomUUIDv7(),
+        userId,
         title,
         completed: false,
         createdAt: now,
@@ -18,21 +23,22 @@ export function createPostgresTodosRepo(db: PostgresDb): TodosRepo {
       return todo;
     },
 
-    async findById(id) {
+    async findById(userId, id) {
       const rows = await db
         .select()
         .from(todos)
-        .where(eq(todos.id, id))
+        .where(owned(userId, id))
         .limit(1);
       return rows[0] ?? null;
     },
 
-    async list({ limit, offset, completed }) {
+    async list({ userId, limit, offset, completed }) {
       return db
         .select()
         .from(todos)
         .where(
           and(
+            eq(todos.userId, userId),
             completed === undefined
               ? undefined
               : eq(todos.completed, completed),
@@ -43,7 +49,7 @@ export function createPostgresTodosRepo(db: PostgresDb): TodosRepo {
         .offset(offset);
     },
 
-    async update(id, patch: TodoPatch) {
+    async update(userId, id, patch: TodoPatch) {
       const rows = await db
         .update(todos)
         .set({
@@ -53,15 +59,15 @@ export function createPostgresTodosRepo(db: PostgresDb): TodosRepo {
             : { completed: patch.completed }),
           updatedAt: new Date(),
         })
-        .where(eq(todos.id, id))
+        .where(owned(userId, id))
         .returning();
       return rows[0] ?? null;
     },
 
-    async delete(id) {
+    async delete(userId, id) {
       const rows = await db
         .delete(todos)
-        .where(eq(todos.id, id))
+        .where(owned(userId, id))
         .returning({ id: todos.id });
       return rows.length > 0;
     },

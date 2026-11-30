@@ -25,14 +25,16 @@ function cleanTitle(title: string): Result<string, TodoInvalidTitle> {
     : ok(trimmed);
 }
 
+/** Business rules for todos. Every operation acts for one user and sees only that user's todos. */
 export function createTodosService({ repo }: { repo: TodosRepo }) {
   return {
-    async create(input: {
-      title: string;
-    }): Promise<Result<Todo, TodoInvalidTitle>> {
+    async create(
+      userId: string,
+      input: { title: string },
+    ): Promise<Result<Todo, TodoInvalidTitle>> {
       const title = cleanTitle(input.title);
       if (!title.ok) return title;
-      return ok(await repo.create({ title: title.value }));
+      return ok(await repo.create({ userId, title: title.value }));
     },
 
     async list(query: TodoListQuery): Promise<TodoPage> {
@@ -46,12 +48,13 @@ export function createTodosService({ repo }: { repo: TodosRepo }) {
       };
     },
 
-    async get(id: string): Promise<Result<Todo, TodoNotFound>> {
-      const todo = await repo.findById(id);
+    async get(userId: string, id: string): Promise<Result<Todo, TodoNotFound>> {
+      const todo = await repo.findById(userId, id);
       return todo === null ? err(notFound) : ok(todo);
     },
 
     async update(
+      userId: string,
       id: string,
       patch: TodoPatch,
     ): Promise<Result<Todo, TodoNotFound | TodoInvalidTitle>> {
@@ -61,7 +64,7 @@ export function createTodosService({ repo }: { repo: TodosRepo }) {
         if (!cleaned.ok) return cleaned;
         title = cleaned.value;
       }
-      const todo = await repo.update(id, {
+      const todo = await repo.update(userId, id, {
         ...(title === undefined ? {} : { title }),
         ...(patch.completed === undefined
           ? {}
@@ -70,8 +73,11 @@ export function createTodosService({ repo }: { repo: TodosRepo }) {
       return todo === null ? err(notFound) : ok(todo);
     },
 
-    async remove(id: string): Promise<Result<null, TodoNotFound>> {
-      return (await repo.delete(id)) ? ok(null) : err(notFound);
+    async remove(
+      userId: string,
+      id: string,
+    ): Promise<Result<null, TodoNotFound>> {
+      return (await repo.delete(userId, id)) ? ok(null) : err(notFound);
     },
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { EnvError, envSchema, parseEnv } from "./env";
+import { EnvError, envKeys, parseEnv } from "./env";
 
 describe("parseEnv", () => {
   test("applies defaults when nothing is set", () => {
@@ -41,6 +41,18 @@ describe("parseEnv", () => {
   });
 });
 
+describe("BETTER_AUTH_SECRET", () => {
+  test("has a development fallback outside production", () => {
+    expect(parseEnv({}).BETTER_AUTH_SECRET.length).toBeGreaterThanOrEqual(32);
+  });
+
+  test("is required in production", () => {
+    expect(() => parseEnv({ NODE_ENV: "production" })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    );
+  });
+});
+
 describe(".env.example", () => {
   test("lists exactly the variables in the schema", async () => {
     const text = await Bun.file(`${import.meta.dir}/../../.env.example`).text();
@@ -50,7 +62,7 @@ describe(".env.example", () => {
       .filter((line) => line !== "" && !line.startsWith("#"))
       .map((line) => line.slice(0, line.indexOf("=")))
       .toSorted();
-    expect(documented).toEqual(Object.keys(envSchema.shape).toSorted());
+    expect(documented).toEqual(envKeys.toSorted());
   });
 
   test("is itself a valid configuration", async () => {

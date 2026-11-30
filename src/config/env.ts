@@ -1,0 +1,53 @@
+import { z } from "zod";
+
+const csv = (value: string): string[] =>
+  value
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item !== "");
+
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+  PORT: z.coerce.number().int().min(0).max(65_535).default(3000),
+  LOG_LEVEL: z
+    .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
+    .default("info"),
+  /** Comma-separated list of origins allowed to call the API from a browser. Empty allows none. */
+  CORS_ORIGINS: z.string().default("").transform(csv),
+  /** Largest accepted request body, in bytes. */
+  BODY_LIMIT_BYTES: z.coerce.number().int().positive().default(1_048_576),
+  /** How long shutdown waits for in-flight requests, in milliseconds. */
+  SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export class EnvError extends Error {
+  override readonly name = "EnvError";
+  readonly problems: readonly string[];
+
+  constructor(problems: readonly string[]) {
+    super(
+      `Invalid environment configuration:\n${problems.map((problem) => `  - ${problem}`).join("\n")}`,
+    );
+    this.problems = problems;
+  }
+}
+
+/** Validates a set of environment variables. Throws EnvError listing every problem. */
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const parsed = envSchema.safeParse(source);
+  if (parsed.success) return parsed.data;
+  throw new EnvError(
+    parsed.error.issues.map(
+      (issue) => `${issue.path.join(".")}: ${issue.message}`,
+    ),
+  );
+}
+
+/** Reads the process environment. The only place in the codebase that does. */
+export function loadEnv(): Env {
+  return parseEnv(Bun.env);
+}

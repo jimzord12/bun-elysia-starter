@@ -1,10 +1,10 @@
 ---
 id: TASK-13
 title: Add the health module
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-30T19:17:29Z'
-updated_date: '2026-11-30T19:19:44Z'
+updated_date: '2026-11-30T19:30:54Z'
 labels: []
 milestone: m-2
 dependencies:
@@ -21,12 +21,18 @@ GET /health, tested through the Eden client.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Route tests use createTestApp and Eden
+- [x] #1 Route tests use createTestApp and Eden
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 bun run verify passes
-- [ ] #2 Task record is current and docs/backlog/graph.md is regenerated
-- [ ] #3 Discoveries outside this task's scope are captured as drafts
+- [x] #1 bun run verify passes
+- [x] #2 Task record is current and docs/backlog/graph.md is regenerated
+- [x] #3 Discoveries outside this task's scope are captured as drafts
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+src/modules/health with GET /health, tested through the Eden client against createTestApp.
+<!-- SECTION:FINAL_SUMMARY:END -->

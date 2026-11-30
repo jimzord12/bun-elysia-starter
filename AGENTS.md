@@ -13,6 +13,8 @@ A GitHub template for TypeScript web backends on Bun and Elysia 2. Status: see `
 
 | Command                  | What it does                                                                 |
 | ------------------------ | ---------------------------------------------------------------------------- |
+| `bun run dev`            | Run the server with reload and readable logs                                 |
+| `bun run start`          | Run the server as in production                                              |
 | `bun run verify`         | Lint, format check, type check, backlog check, tests. The definition of done |
 | `bun run fmt`            | Format the project                                                           |
 | `bun run lint`           | oxlint with type-aware rules                                                 |
@@ -42,6 +44,8 @@ These still apply in direct-commit mode.
 
 - Elysia 2 routes are `(path, hook, handler)`. The 1.x order throws at startup.
 - Elysia 2 plugins come from the `@elysia/` scope, never `@elysiajs/`.
+- Elysia 2 lifecycle hooks take the scope as the first argument: `.onError("global", fn)`, `.derive("global", fn)`.
+- The Elysia 2 error handler has no `code` in its context. Match on the error classes exported by `elysia` (`ValidationError`, `NotFound`, `ParseError`).
 - Pre-release packages are pinned to exact versions.
 - Inside package scripts and hooks, call `bun fmt --no-script` and `bun check --no-script`. Without the flag Bun runs the package script of the same name.
 - Do not add a dependency that is not in the build spec without an ADR and the maintainer's approval.

@@ -16,16 +16,69 @@
     "typescript/await-thenable": "error",
     "typescript/consistent-type-imports": "error",
     "import/no-cycle": "error",
-    "import/no-default-export": "error"
+    "import/no-default-export": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "pino",
+            "message": "Import the Logger type and createLogger from @/lib/logger."
+          }
+        ]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "Bun",
+        "property": "env",
+        "message": "Read configuration through src/config/env.ts."
+      },
+      {
+        "object": "process",
+        "property": "env",
+        "message": "Read configuration through src/config/env.ts."
+      }
+    ]
   },
   "overrides": [
     {
       "files": ["scripts/**"],
-      "rules": { "no-console": "off" }
+      "rules": {
+        "no-console": "off",
+        "no-restricted-properties": "off"
+      }
     },
     {
       "files": ["*.config.ts", "*.config.js"],
-      "rules": { "import/no-default-export": "off" }
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["src/lib/logger.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["src/config/env.ts"],
+      "rules": {
+        "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": ["src/index.ts"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "tests/**"],
+      "rules": {
+        "no-restricted-properties": "off"
+      }
     }
   ],
   "ignorePatterns": ["backlog/**", ".agents/**", "skills/**", "docs/**"]

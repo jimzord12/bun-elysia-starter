@@ -1,10 +1,10 @@
 ---
 id: TASK-14
 title: Add both database clients and the dialect switch
-status: To Do
+status: Ready
 assignee: []
 created_date: '2026-11-30T19:17:29Z'
-updated_date: '2026-11-30T19:19:44Z'
+updated_date: '2026-11-30T19:30:54Z'
 labels: []
 milestone: m-3
 dependencies:

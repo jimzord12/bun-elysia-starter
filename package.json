@@ -24,7 +24,7 @@
     "db:seed": "bun scripts/seed.ts"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.4",
+    "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.2.4",
     "@elysia/eden": "2.0.0-rc.1",
     "@types/bun": "1.4.5",
